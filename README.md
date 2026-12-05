@@ -45,8 +45,8 @@ Nombre del log group: `<name_prefix><client>-<project>-<environment>-lg-<clave>`
 
 | Nombre | Descripción | Tipo | Por defecto |
 |---|---|---|---|
-| `client` | Cliente (minúsculas y números, máx. 10) | `string` | requerido |
-| `project` | Proyecto (minúsculas y números, máx. 15) | `string` | requerido |
+| `client` | Cliente (minúsculas, números y guiones internos; sin guion al inicio ni al final; máx. 10) | `string` | requerido |
+| `project` | Proyecto (minúsculas, números y guiones internos; sin guion al inicio ni al final; máx. 15) | `string` | requerido |
 | `environment` | `dev`, `qa`, `staging`, `pdn`, `prod` | `string` | requerido |
 | `log_group_config` | Mapa de log groups (ver campos abajo) | `map(object)` | `{}` |
 | `resource_policy_config` | Mapa de políticas de recursos | `map(object)` | `{}` |
@@ -93,3 +93,4 @@ Campos de `resource_policy_config`: `policy_name`, `service_principals`, `log_gr
 - **KMS opcional.** Se valida el formato del ARN. Si la clave no concede permisos al servicio de logs, la creación falla.
 - **Nombres.** `name_override` cubre los casos en que el servicio fija el nombre (por ejemplo `/aws/lambda/...`). No se combina con `name_prefix`.
 - **Gobernanza.** El módulo recibe `client`, `project` y `environment` para construir el nombre, igual que los demás módulos de referencia de la organización (`iam`, `waf`).
+- **Nombres con guion.** `client` y `project` aceptan minúsculas, números y guiones; el guion no puede ir al inicio ni al final, y se admite el guion doble interno. El largo máximo no cambia (10 y 15). Todo valor válido en v1.0.0 sigue siéndolo y produce los mismos nombres. Como los componentes se unen con guion, `client = "a-b"` con `project = "c"` y `client = "a"` con `project = "b-c"` producen el mismo prefijo (`a-b-c`).

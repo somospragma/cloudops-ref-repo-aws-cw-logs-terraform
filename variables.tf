@@ -6,21 +6,21 @@
 
 variable "client" {
   type        = string
-  description = "Nombre del cliente (minúsculas y números, máximo 10 caracteres)"
+  description = "Nombre del cliente (minúsculas, números y guiones internos; máximo 10 caracteres)"
 
   validation {
-    condition     = can(regex("^[a-z0-9]{1,10}$", var.client))
-    error_message = "client debe ser alfanumérico en minúsculas, de 1 a 10 caracteres."
+    condition     = can(regex("^[a-z0-9]([a-z0-9-]{0,8}[a-z0-9])?$", var.client))
+    error_message = "client debe tener minúsculas, números y guiones (sin guion al inicio ni al final), de 1 a 10 caracteres."
   }
 }
 
 variable "project" {
   type        = string
-  description = "Nombre del proyecto (minúsculas y números, máximo 15 caracteres)"
+  description = "Nombre del proyecto (minúsculas, números y guiones internos; máximo 15 caracteres)"
 
   validation {
-    condition     = can(regex("^[a-z0-9]{1,15}$", var.project))
-    error_message = "project debe ser alfanumérico en minúsculas, de 1 a 15 caracteres."
+    condition     = can(regex("^[a-z0-9]([a-z0-9-]{0,13}[a-z0-9])?$", var.project))
+    error_message = "project debe tener minúsculas, números y guiones (sin guion al inicio ni al final), de 1 a 15 caracteres."
   }
 }
 
