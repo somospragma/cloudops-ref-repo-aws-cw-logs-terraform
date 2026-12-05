@@ -9,6 +9,11 @@ output "log_group_names" {
   value       = module.cw_logs.log_group_names
 }
 
+output "metric_filter_names" {
+  description = "Metric filters creados"
+  value       = module.cw_logs.metric_filter_names
+}
+
 output "resource_policy_names" {
   description = "Políticas de recursos creadas"
   value       = module.cw_logs.resource_policy_names

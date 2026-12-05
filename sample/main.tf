@@ -12,4 +12,5 @@ module "cw_logs" {
 
   log_group_config       = var.log_group_config
   resource_policy_config = local.resource_policy_config_transformed
+  metric_filter_config   = var.metric_filter_config
 }

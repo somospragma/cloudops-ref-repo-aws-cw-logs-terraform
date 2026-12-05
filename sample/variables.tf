@@ -46,6 +46,25 @@ variable "log_group_config" {
   default     = {}
 }
 
+variable "metric_filter_config" {
+  type = map(object({
+    name_override  = optional(string, "")
+    log_group_key  = optional(string, null)
+    log_group_name = optional(string, null)
+    pattern        = string
+    metric_transformation = object({
+      name          = string
+      namespace     = string
+      value         = string
+      default_value = optional(string, null)
+      unit          = optional(string, null)
+      dimensions    = optional(map(string), null)
+    })
+  }))
+  description = "Metric filters sobre log groups del módulo o externos"
+  default     = {}
+}
+
 variable "resource_policy_config" {
   type = map(object({
     policy_name        = string

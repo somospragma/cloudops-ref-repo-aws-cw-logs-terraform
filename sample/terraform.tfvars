@@ -23,6 +23,19 @@ log_group_config = {
   }
 }
 
+metric_filter_config = {
+  "app-errores" = {
+    log_group_key = "app"
+    pattern       = "ERROR"
+    metric_transformation = {
+      name          = "AppErrores"
+      namespace     = "pragma/sopp/dev"
+      value         = "1"
+      default_value = "0"
+    }
+  }
+}
+
 resource_policy_config = {
   "waf" = {
     policy_name        = "pragma-sopp-dev-waf-logs"

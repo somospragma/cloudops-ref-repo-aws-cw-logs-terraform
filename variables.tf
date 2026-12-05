@@ -139,3 +139,67 @@ variable "resource_policy_config" {
     error_message = "service_principals y log_group_keys no pueden estar vacíos."
   }
 }
+
+###########################################
+########## Metric filters #################
+###########################################
+
+variable "metric_filter_config" {
+  type = map(object({
+    name_override  = optional(string, "")
+    log_group_key  = optional(string, null)
+    log_group_name = optional(string, null)
+    pattern        = string
+    metric_transformation = object({
+      name          = string
+      namespace     = string
+      value         = string
+      default_value = optional(string, null)
+      unit          = optional(string, null)
+      dimensions    = optional(map(string), null)
+    })
+  }))
+  default     = {}
+  description = <<EOF
+    Mapa de metric filters a crear. La clave identifica el filtro dentro del módulo.
+
+    - name_override: (opcional) nombre exacto del filtro. Si no se indica: <cliente>-<proyecto>-<entorno>-mf-<clave>.
+    - log_group_key: clave de log_group_config sobre la que aplica el filtro (log group creado por este módulo).
+    - log_group_name: nombre de un log group externo al módulo (ej. /aws/lambda/mi-funcion). Use log_group_key o log_group_name, no ambos.
+    - pattern: patrón de filtro de CloudWatch Logs.
+    - metric_transformation: métrica que se publica (name, namespace, value) con default_value, unit y dimensions opcionales.
+      default_value y dimensions no se pueden combinar.
+  EOF
+
+  validation {
+    condition = alltrue([
+      for k, v in var.metric_filter_config :
+      (v.log_group_key != null) != (v.log_group_name != null)
+    ])
+    error_message = "Cada metric filter debe indicar log_group_key o log_group_name (uno solo)."
+  }
+
+  validation {
+    condition = alltrue([
+      for k, v in var.metric_filter_config :
+      v.log_group_key == null ? true : contains(keys(var.log_group_config), v.log_group_key)
+    ])
+    error_message = "log_group_key debe existir como clave en log_group_config."
+  }
+
+  validation {
+    condition = alltrue([
+      for k, v in var.metric_filter_config :
+      !(v.metric_transformation.default_value != null && v.metric_transformation.dimensions != null)
+    ])
+    error_message = "metric_transformation no admite default_value y dimensions a la vez."
+  }
+
+  validation {
+    condition = alltrue([
+      for k, v in var.metric_filter_config :
+      v.log_group_name == null ? true : length(v.log_group_name) > 0
+    ])
+    error_message = "log_group_name no puede estar vacío."
+  }
+}
