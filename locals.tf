@@ -32,4 +32,12 @@ locals {
       ]
     })
   }
+
+  # Nombres de la fuente y del destino de cada entrega: <cliente-proyecto-entorno>-lds-<clave> y -ldd-<clave>
+  delivery_source_names = {
+    for key, cfg in var.log_delivery_config : key => "${local.governance_prefix}-lds-${key}"
+  }
+  delivery_destination_names = {
+    for key, cfg in var.log_delivery_config : key => "${local.governance_prefix}-ldd-${key}"
+  }
 }
