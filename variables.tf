@@ -139,3 +139,70 @@ variable "resource_policy_config" {
     error_message = "service_principals y log_group_keys no pueden estar vacíos."
   }
 }
+###########################################
+########## Entregas de logs (vended logs) #
+###########################################
+variable "log_delivery_config" {
+  type = map(object({
+    region                   = optional(string, null)
+    log_type                 = string
+    source_resource_arn      = string
+    destination_resource_arn = string
+    output_format            = optional(string, "json")
+    field_delimiter          = optional(string, null)
+    record_fields            = optional(list(string), null)
+    s3_suffix_path           = optional(string, null)
+    s3_hive_compatible_path  = optional(bool, null)
+    additional_tags          = optional(map(string), {})
+  }))
+  default     = {}
+  description = <<EOF
+    Mapa de entregas de logs de servicios de AWS (vended logs): conecta el recurso que genera los logs con el destino donde se guardan. La clave identifica la entrega dentro del módulo.
+    Cada entrada crea una fuente de entrega, un destino de entrega y la entrega que los une. El recurso de origen y el destino se reciben ya creados.
+    - region: (opcional) región donde se crea la entrega. CloudFront exige us-east-1. Si no se indica, la del provider.
+    - log_type: tipo de log del servicio de origen (ej. ACCESS_LOGS para CloudFront, WAF_LOGS para WAF).
+    - source_resource_arn: ARN del recurso que genera los logs (ej. la distribución de CloudFront).
+    - destination_resource_arn: ARN del destino: un bucket de S3 (admite prefijo: arn:aws:s3:::bucket/prefijo), un log group o un stream de Firehose.
+    - output_format: json (por defecto), plain, w3c, raw o parquet.
+    - field_delimiter: (opcional) separador de campos.
+    - record_fields: (opcional) campos a entregar. Si no se indican, los que define el servicio.
+    - s3_suffix_path: (opcional) sufijo de la ruta en S3.
+    - s3_hive_compatible_path: (opcional) rutas compatibles con Hive en S3.
+    - additional_tags: (opcional) tags adicionales.
+  EOF
+  validation {
+    condition = alltrue([
+      for k, v in var.log_delivery_config :
+      can(regex("^[A-Z][A-Z_]*$", v.log_type))
+    ])
+    error_message = "log_type debe estar en mayúsculas con guiones bajos, por ejemplo ACCESS_LOGS o WAF_LOGS."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_delivery_config :
+      can(regex("^arn:aws[a-z-]*:", v.source_resource_arn)) && can(regex("^arn:aws[a-z-]*:(s3|logs|firehose):", v.destination_resource_arn))
+    ])
+    error_message = "source_resource_arn debe ser un ARN y destination_resource_arn el ARN de un bucket de S3, un log group o un stream de Firehose."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_delivery_config :
+      contains(["json", "plain", "w3c", "raw", "parquet"], v.output_format)
+    ])
+    error_message = "output_format debe ser json, plain, w3c, raw o parquet."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_delivery_config :
+      v.region == null ? true : can(regex("^[a-z]{2}(-[a-z]+)+-[0-9]$", v.region))
+    ])
+    error_message = "region debe tener un formato válido, por ejemplo us-east-1."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_delivery_config :
+      can(regex("^[a-z0-9][a-z0-9-]*$", k))
+    ])
+    error_message = "Las claves de log_delivery_config deben usar solo minúsculas, números y guiones."
+  }
+}

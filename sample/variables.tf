@@ -58,3 +58,20 @@ variable "resource_policy_config" {
   description = "Políticas de recursos de CloudWatch Logs"
   default     = {}
 }
+variable "log_delivery_config" {
+  description = "Entregas de logs de servicios de AWS"
+  type = map(object({
+    region                   = optional(string, null)
+    log_type                 = string
+    source_resource_arn      = string
+    destination_resource_arn = string
+    output_format            = optional(string, "json")
+    field_delimiter          = optional(string, null)
+    record_fields            = optional(list(string), null)
+    s3_suffix_path           = optional(string, null)
+    s3_hive_compatible_path  = optional(bool, null)
+    additional_tags          = optional(map(string), {})
+  }))
+  default = {}
+}
+
